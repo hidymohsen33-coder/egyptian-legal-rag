@@ -56,7 +56,7 @@ pip install -r requirements.txt
 
 ```toml
 GROQ_API_KEY = "مفتاحك"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 ```
 
