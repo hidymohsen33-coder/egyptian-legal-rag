@@ -205,10 +205,10 @@ st.markdown(
         transform: translateY(-1px);
     }
 
-    /* إصلاح محاذاة النص والقوائم من اليمين بشكل كامل */
+    /* إصلاح محاذاة القوائم والنصوص بدون تشتيت */
     .answer-card {
         margin-top: 42px;
-        padding: 28px 31px;
+        padding: 30px;
         border: 1px solid rgba(82,143,208,.27);
         border-radius: 28px;
         background: rgba(4,22,49,.84);
@@ -217,21 +217,24 @@ st.markdown(
         text-align: right !important;
     }
 
-    .answer-card * {
+    .answer-card p, .answer-card div, .answer-card span, .answer-card strong {
         direction: rtl !important;
         text-align: right !important;
+        display: block;
     }
 
-    .answer-card ul, .answer-card ol {
-        padding-right: 30px !important;
+    .answer-card ul {
+        margin: 15px 0 !important;
+        padding-right: 20px !important;
         padding-left: 0 !important;
-        margin-right: 0 !important;
-        list-style-position: inside !important;
+        list-style-type: disc !important;
     }
 
     .answer-card li {
         margin-bottom: 12px !important;
-        line-height: 1.9 !important;
+        line-height: 1.8 !important;
+        direction: rtl !important;
+        text-align: right !important;
     }
 
     .answer-title {
