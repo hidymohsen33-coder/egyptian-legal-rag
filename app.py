@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import html
-
 import streamlit as st
 
 st.set_page_config(
@@ -25,10 +24,8 @@ if "answer" not in st.session_state:
 if "sources" not in st.session_state:
     st.session_state.sources = []
 
-
 def choose_question(text: str) -> None:
     st.session_state.question = text
-
 
 st.markdown(
     r'''
