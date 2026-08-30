@@ -215,17 +215,33 @@ st.markdown(
         direction: rtl;
         text-align: right;
     }
-    .answer-title { margin-bottom: 17px; color: #f5f8ff; font-size: 22px; font-weight: 800; }
-    .answer-text { color: #cad5e4; font-size: 17px; line-height: 2; }
-    .sources-title { margin: 27px 0 13px; color: #f4f8ff; font-size: 18px; font-weight: 800; }
+    .answer-title { margin-bottom: 20px; color: #f5f8ff; font-size: 24px; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+    
+    .answer-card table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+        color: #cad5e4;
+    }
+    .answer-card th, .answer-card td {
+        border: 1px solid rgba(83, 140, 203, 0.3);
+        padding: 10px 14px;
+        text-align: right;
+    }
+    .answer-card th {
+        background-color: rgba(8, 120, 239, 0.25);
+        color: #ffffff;
+    }
+
+    .sources-title { margin: 30px 0 15px; color: #f4f8ff; font-size: 20px; font-weight: 800; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
     .source-card {
-        margin-top: 10px;
-        padding: 15px 18px;
+        margin-top: 12px;
+        padding: 16px 20px;
         border-radius: 18px;
         border: 1px solid rgba(83,140,203,.22);
         background: rgba(6,31,64,.58);
     }
-    .source-label { color: #58d3ff; font-weight: 800; margin-bottom: 7px; }
+    .source-label { color: #58d3ff; font-weight: 800; margin-bottom: 8px; font-size: 16px; }
     .source-text { color: #9eafc4; font-size: 14px; line-height: 1.9; }
 
     @media (max-width: 800px) {
@@ -341,27 +357,30 @@ if submitted:
                 st.error(str(exc))
 
 if st.session_state.answer:
-    safe_answer = html.escape(st.session_state.answer).replace("\n", "<br>")
-    sources_html = ""
-    if st.session_state.sources:
-        source_cards = []
-        for source in st.session_state.sources:
-            label = html.escape(
-                f"المادة {source['article_no']} — {source['law_name']} "
-                f"رقم {source['law_number']} لسنة {source['law_year']}"
+    container = st.container()
+    with container:
+        st.markdown('<div class="answer-card">', unsafe_allow_html=True)
+        st.markdown('<div class="answer-title">⚖️ الإجابة القانونية</div>', unsafe_allow_html=True)
+        
+        # عرض نص الإجابة مع دعم كامل لتنسيق Markdown والجداول
+        st.markdown(st.session_state.answer)
+        
+        if st.session_state.sources:
+            source_cards = []
+            for source in st.session_state.sources:
+                label = html.escape(
+                    f"المادة {source['article_no']} — {source['law_name']} "
+                    f"رقم {source['law_number']} لسنة {source['law_year']}"
+                )
+                text = html.escape(source["text"])
+                source_cards.append(
+                    f'<div class="source-card"><div class="source-label">{label}</div>'
+                    f'<div class="source-text">{text}</div></div>'
+                )
+            st.markdown(
+                '<div class="sources-title">المصادر القانونية المسترجعة</div>'
+                + "".join(source_cards),
+                unsafe_allow_html=True,
             )
-            text = html.escape(source["text"])
-            source_cards.append(
-                f'<div class="source-card"><div class="source-label">{label}</div>'
-                f'<div class="source-text">{text}</div></div>'
-            )
-        sources_html = (
-            '<div class="sources-title">المصادر القانونية المسترجعة</div>'
-            + "".join(source_cards)
-        )
-
-    st.markdown(
-        f'<div class="answer-card"><div class="answer-title">⚖️ الإجابة القانونية</div>'
-        f'<div class="answer-text">{safe_answer}</div>{sources_html}</div>',
-        unsafe_allow_html=True,
-    )
+        
+        st.markdown('</div>', unsafe_allow_html=True)
