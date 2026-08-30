@@ -205,7 +205,7 @@ st.markdown(
         transform: translateY(-1px);
     }
 
-    /* تنسيق كارت الإجابة ومحاذاة القوائم والجداول */
+    /* إصلاح محاذاة النص والقوائم من اليمين بشكل كامل */
     .answer-card {
         margin-top: 42px;
         padding: 28px 31px;
@@ -217,20 +217,21 @@ st.markdown(
         text-align: right !important;
     }
 
-    .answer-card div, .answer-card p, .answer-card ul, .answer-card ol, .answer-card li {
+    .answer-card * {
         direction: rtl !important;
         text-align: right !important;
     }
 
-    .answer-card ol, .answer-card ul {
-        padding-right: 25px !important;
+    .answer-card ul, .answer-card ol {
+        padding-right: 30px !important;
         padding-left: 0 !important;
         margin-right: 0 !important;
+        list-style-position: inside !important;
     }
 
     .answer-card li {
-        margin-bottom: 8px;
-        line-height: 1.8;
+        margin-bottom: 12px !important;
+        line-height: 1.9 !important;
     }
 
     .answer-title {
@@ -240,28 +241,6 @@ st.markdown(
         font-weight: 800;
         border-bottom: 1px solid rgba(255,255,255,0.1);
         padding-bottom: 10px;
-        direction: rtl !important;
-        text-align: right !important;
-    }
-    
-    .answer-card table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 20px 0;
-        color: #cad5e4;
-        direction: rtl !important;
-    }
-
-    .answer-card th, .answer-card td {
-        border: 1px solid rgba(83, 140, 203, 0.3);
-        padding: 12px 16px;
-        text-align: right !important;
-        direction: rtl !important;
-    }
-
-    .answer-card th {
-        background-color: rgba(8, 120, 239, 0.25);
-        color: #ffffff;
     }
 
     .sources-title {
@@ -271,8 +250,6 @@ st.markdown(
         font-weight: 800;
         border-top: 1px solid rgba(255,255,255,0.1);
         padding-top: 20px;
-        direction: rtl !important;
-        text-align: right !important;
     }
 
     .source-card {
@@ -281,8 +258,6 @@ st.markdown(
         border-radius: 18px;
         border: 1px solid rgba(83,140,203,.22);
         background: rgba(6,31,64,.58);
-        direction: rtl !important;
-        text-align: right !important;
     }
 
     .source-label { color: #58d3ff; font-weight: 800; margin-bottom: 8px; font-size: 16px; }
@@ -406,7 +381,6 @@ if st.session_state.answer:
         st.markdown('<div class="answer-card">', unsafe_allow_html=True)
         st.markdown('<div class="answer-title">⚖️ الإجابة القانونية</div>', unsafe_allow_html=True)
         
-        # عرض نص الإجابة مع الاتجاه الصحيح من اليمين لليسار
         st.markdown(st.session_state.answer)
         
         if st.session_state.sources:
