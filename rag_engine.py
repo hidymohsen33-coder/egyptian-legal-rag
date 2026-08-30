@@ -72,7 +72,6 @@ LEGAL_SYSTEM_PROMPT = """أنت مساعد قانوني مصري متخصص.
 5. اختم بهذه العبارة: "هذه معلومة قانونية عامة وليست استشارة قانونية رسمية، ويُرجى الرجوع إلى محامٍ في الحالات الجادة."
 """
 
-
 def _secret(name: str, default: str | None = None) -> str | None:
     value = os.getenv(name)
     if value:
@@ -86,16 +85,13 @@ def _secret(name: str, default: str | None = None) -> str | None:
             pass
     return default
 
-
 def tokenize_ar(text: str) -> list[str]:
     tokens = re.findall(r"[\u0600-\u06FFa-zA-Z0-9]+", str(text).lower())
     return [token for token in tokens if token not in ARABIC_STOPWORDS and len(token) > 1]
 
-
 def expand_query(query: str) -> str:
     additions = [legal for colloquial, legal in COLLOQUIAL_TO_LEGAL.items() if colloquial in query]
     return f"{query} {' '.join(additions)}".strip() if additions else query
-
 
 def min_max_normalize(scores: np.ndarray) -> np.ndarray:
     scores = np.asarray(scores, dtype=np.float32)
@@ -104,7 +100,6 @@ def min_max_normalize(scores: np.ndarray) -> np.ndarray:
     if high == low:
         return np.zeros_like(scores)
     return (scores - low) / (high - low)
-
 
 def _load_resources_impl() -> dict[str, Any]:
     required = [
@@ -146,12 +141,10 @@ def _load_resources_impl() -> dict[str, Any]:
         "metadata": metadata,
     }
 
-
 if st is not None:
     load_resources = st.cache_resource(show_spinner=False)(_load_resources_impl)
 else:
     load_resources = lru_cache(maxsize=1)(_load_resources_impl)
-
 
 def retrieve_hybrid(query: str, *, alpha: float = 0.62, k: int = 24) -> pd.DataFrame:
     resources = load_resources()
@@ -187,7 +180,6 @@ def retrieve_hybrid(query: str, *, alpha: float = 0.62, k: int = 24) -> pd.DataF
     results["semantic_score"] = semantic_scores[sorted_indices]
     results["bm25_score"] = bm25_scores[sorted_indices]
     return results.reset_index(drop=True)
-
 
 def build_context_package(
     query: str,
@@ -250,7 +242,6 @@ def build_context_package(
         "used_words": used_words,
     }
 
-
 def build_legal_prompt(query: str, context_text: str) -> str:
     return f"""النصوص القانونية المسترجعة من قاعدة المشروع:
 ---
@@ -261,7 +252,6 @@ def build_legal_prompt(query: str, context_text: str) -> str:
 {query}
 
 صِغ الإجابة وفق تعليمات النظام، واربط كل نتيجة بالمادة القانونية التي تؤيدها."""
-
 
 def ask_legal_question(
     query: str,
@@ -315,7 +305,6 @@ def ask_legal_question(
         "sources": package["sources"],
         "context_package": package,
     }
-
 
 def backend_health() -> dict[str, Any]:
     resources = load_resources()
