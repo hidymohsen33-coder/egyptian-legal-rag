@@ -40,7 +40,7 @@ st.markdown(
 
     html { scroll-behavior: smooth; }
     html, body, [class*="css"] { font-family: "Cairo", sans-serif !important; }
-    body { direction: rtl; }
+    body { direction: rtl; text-align: right; }
 
     #MainMenu, footer, header,
     [data-testid="stToolbar"],
@@ -205,6 +205,7 @@ st.markdown(
         transform: translateY(-1px);
     }
 
+    /* تنسيق كارت الإجابة ومحاذاة القوائم والجداول */
     .answer-card {
         margin-top: 42px;
         padding: 28px 31px;
@@ -212,35 +213,78 @@ st.markdown(
         border-radius: 28px;
         background: rgba(4,22,49,.84);
         box-shadow: 0 18px 65px rgba(0,0,0,.18);
-        direction: rtl;
-        text-align: right;
+        direction: rtl !important;
+        text-align: right !important;
     }
-    .answer-title { margin-bottom: 20px; color: #f5f8ff; font-size: 24px; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+    .answer-card div, .answer-card p, .answer-card ul, .answer-card ol, .answer-card li {
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    .answer-card ol, .answer-card ul {
+        padding-right: 25px !important;
+        padding-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .answer-card li {
+        margin-bottom: 8px;
+        line-height: 1.8;
+    }
+
+    .answer-title {
+        margin-bottom: 20px;
+        color: #f5f8ff;
+        font-size: 24px;
+        font-weight: 800;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 10px;
+        direction: rtl !important;
+        text-align: right !important;
+    }
     
     .answer-card table {
         width: 100%;
         border-collapse: collapse;
-        margin: 15px 0;
+        margin: 20px 0;
         color: #cad5e4;
+        direction: rtl !important;
     }
+
     .answer-card th, .answer-card td {
         border: 1px solid rgba(83, 140, 203, 0.3);
-        padding: 10px 14px;
-        text-align: right;
+        padding: 12px 16px;
+        text-align: right !important;
+        direction: rtl !important;
     }
+
     .answer-card th {
         background-color: rgba(8, 120, 239, 0.25);
         color: #ffffff;
     }
 
-    .sources-title { margin: 30px 0 15px; color: #f4f8ff; font-size: 20px; font-weight: 800; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+    .sources-title {
+        margin: 30px 0 15px;
+        color: #f4f8ff;
+        font-size: 20px;
+        font-weight: 800;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        padding-top: 20px;
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
     .source-card {
         margin-top: 12px;
         padding: 16px 20px;
         border-radius: 18px;
         border: 1px solid rgba(83,140,203,.22);
         background: rgba(6,31,64,.58);
+        direction: rtl !important;
+        text-align: right !important;
     }
+
     .source-label { color: #58d3ff; font-weight: 800; margin-bottom: 8px; font-size: 16px; }
     .source-text { color: #9eafc4; font-size: 14px; line-height: 1.9; }
 
@@ -362,7 +406,7 @@ if st.session_state.answer:
         st.markdown('<div class="answer-card">', unsafe_allow_html=True)
         st.markdown('<div class="answer-title">⚖️ الإجابة القانونية</div>', unsafe_allow_html=True)
         
-        # عرض نص الإجابة مع دعم كامل لتنسيق Markdown والجداول
+        # عرض نص الإجابة مع الاتجاه الصحيح من اليمين لليسار
         st.markdown(st.session_state.answer)
         
         if st.session_state.sources:
