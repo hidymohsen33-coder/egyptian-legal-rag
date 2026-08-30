@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import re
 import streamlit as st
 
 st.set_page_config(
@@ -26,6 +27,59 @@ if "sources" not in st.session_state:
 
 def choose_question(text: str) -> None:
     st.session_state.question = text
+
+def render_arabic_markdown_to_html(md_text: str) -> str:
+    """تحويل الـ Markdown إلى HTML نقي ومتحكم به تماماً لتفادي عيوب Streamlit."""
+    lines = md_text.strip().split("\n")
+    html_out = []
+    in_list = False
+
+    for line in lines:
+        line_str = line.strip()
+        if not line_str:
+            continue
+
+        # تحويل النص العريض **text** إلى <strong>text</strong>
+        line_formatted = re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", line_str)
+
+        # إذا كان السطر عنوان مستقل (مثلاً **عنوان**)
+        if line_str.startswith("**") and line_str.endswith("**") and line_str.count("**") == 2:
+            if in_list:
+                html_out.append("ul_close")
+                in_list = False
+            title_text = line_str.replace("**", "").strip()
+            html_out.append(f'<div class="section-heading">{html.escape(title_text)}</div>')
+
+        # إذا كانت نقطة (تبدأ بـ - أو * أو •)
+        elif line_str.startswith(("-", "*", "•")):
+            if not in_list:
+                html_out.append("ul_open")
+                in_list = True
+            item_text = re.sub(r"^[-*•]\s*", "", line_formatted)
+            html_out.append(f'<li class="legal-item">{item_text}</li>')
+
+        # نص عادي أو فقرة
+        else:
+            if in_list:
+                html_out.append("ul_close")
+                in_list = False
+            html_out.append(f'<p class="legal-paragraph">{line_formatted}</p>')
+
+    if in_list:
+        html_out.append("ul_close")
+
+    # تجميع الـ HTML النهائي
+    final_html = []
+    for item in html_out:
+        if item == "ul_open":
+            final_html.append('<ul class="legal-list">')
+        elif item == "ul_close":
+            final_html.append('</ul>')
+        else:
+            final_html.append(item)
+
+    return "".join(final_html)
+
 
 st.markdown(
     r'''
@@ -205,10 +259,10 @@ st.markdown(
         transform: translateY(-1px);
     }
 
-    /* إصلاح محاذاة القوائم والنصوص بدون تشتيت */
+    /* تنسيقات الإجابة النهائية المصممة يدوياً */
     .answer-card {
         margin-top: 42px;
-        padding: 30px;
+        padding: 32px 36px;
         border: 1px solid rgba(82,143,208,.27);
         border-radius: 28px;
         background: rgba(4,22,49,.84);
@@ -217,50 +271,70 @@ st.markdown(
         text-align: right !important;
     }
 
-    .answer-card p, .answer-card div, .answer-card span, .answer-card strong {
-        direction: rtl !important;
-        text-align: right !important;
-        display: block;
-    }
-
-    .answer-card ul {
-        margin: 15px 0 !important;
-        padding-right: 20px !important;
-        padding-left: 0 !important;
-        list-style-type: disc !important;
-    }
-
-    .answer-card li {
-        margin-bottom: 12px !important;
-        line-height: 1.8 !important;
-        direction: rtl !important;
-        text-align: right !important;
-    }
-
     .answer-title {
-        margin-bottom: 20px;
+        margin-bottom: 24px;
         color: #f5f8ff;
         font-size: 24px;
         font-weight: 800;
         border-bottom: 1px solid rgba(255,255,255,0.1);
-        padding-bottom: 10px;
+        padding-bottom: 12px;
+    }
+
+    .section-heading {
+        color: #38bdf8;
+        font-size: 20px;
+        font-weight: 800;
+        margin-top: 24px;
+        margin-bottom: 12px;
+        border-right: 4px solid #0284c7;
+        padding-right: 10px;
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    .legal-paragraph {
+        color: #e2e8f0;
+        font-size: 17px;
+        line-height: 1.9;
+        margin-bottom: 16px;
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    .legal-list {
+        margin: 10px 0 20px 0 !important;
+        padding-right: 24px !important;
+        padding-left: 0 !important;
+        list-style-type: disc !important;
+        direction: rtl !important;
+    }
+
+    .legal-item {
+        color: #cbd5e1;
+        font-size: 17px;
+        line-height: 1.9;
+        margin-bottom: 10px;
+        direction: rtl !important;
+        text-align: right !important;
     }
 
     .sources-title {
-        margin: 30px 0 15px;
+        margin: 35px 0 18px;
         color: #f4f8ff;
         font-size: 20px;
         font-weight: 800;
         border-top: 1px solid rgba(255,255,255,0.1);
-        padding-top: 20px;
+        padding-top: 22px;
     }
 
     .source-card {
-        margin-top: 12px;
+        margin-top: 14px;
         padding: 16px 20px;
         border-radius: 18px;
         border: 1px solid rgba(83,140,203,.22);
         background: rgba(6,31,64,.58);
+        direction: rtl !important;
+        text-align: right !important;
     }
 
     .source-label { color: #58d3ff; font-weight: 800; margin-bottom: 8px; font-size: 16px; }
@@ -381,11 +455,9 @@ if submitted:
 if st.session_state.answer:
     container = st.container()
     with container:
-        st.markdown('<div class="answer-card">', unsafe_allow_html=True)
-        st.markdown('<div class="answer-title">⚖️ الإجابة القانونية</div>', unsafe_allow_html=True)
+        formatted_answer_html = render_arabic_markdown_to_html(st.session_state.answer)
         
-        st.markdown(st.session_state.answer)
-        
+        sources_html = ""
         if st.session_state.sources:
             source_cards = []
             for source in st.session_state.sources:
@@ -398,10 +470,17 @@ if st.session_state.answer:
                     f'<div class="source-card"><div class="source-label">{label}</div>'
                     f'<div class="source-text">{text}</div></div>'
                 )
-            st.markdown(
+            sources_html = (
                 '<div class="sources-title">المصادر القانونية المسترجعة</div>'
-                + "".join(source_cards),
-                unsafe_allow_html=True,
+                + "".join(source_cards)
             )
+
+        full_card_html = f'''
+        <div class="answer-card">
+            <div class="answer-title">⚖️ الإجابة القانونية</div>
+            {formatted_answer_html}
+            {sources_html}
+        </div>
+        '''
         
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown(full_card_html, unsafe_allow_html=True)
